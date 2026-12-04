@@ -1,0 +1,9 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowRight } from "lucide-react";
+import { getSiteData } from "@/lib/content";
+type Props = { params: Promise<{ slug: string }> };
+export const dynamic = "force-dynamic";
+export async function generateMetadata({ params }: Props): Promise<Metadata> { const { slug } = await params; const { articles } = await getSiteData(); const a = articles.find(x => x.slug === slug); return { title: a?.title || "Travel Journal", description: a?.excerpt || "Travel stories from Northern Pakistan.", openGraph: a ? { title: a.title, description: a.excerpt, type: "article", images: [a.image] } : undefined }; }
+export default async function ArticlePage({ params }: Props) { const { slug } = await params; const { articles } = await getSiteData(); const a = articles.find(x => x.slug === slug); if (!a) notFound(); const structured = { "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.excerpt, image: a.image, author: { "@type": "Organization", name: "EXTREME WORLD" } }; return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structured).replace(/</g,"\\u003c")}}/><section className="page-hero signature-hero"><img src={a.image} alt={a.imageAlt}/><div className="container"><div className="breadcrumbs"><Link href="/">HOME</Link> / <Link href="/journal">JOURNAL</Link> / {a.category}</div><span className="eyebrow light-eyebrow"><i/>{a.category} · {a.readTime}</span><h1>{a.title}</h1><p>{a.excerpt}</p></div></section><section className="page-content"><div className="container"><article className="prose article-body"><p className="article-lead">{a.excerpt}</p>{a.paragraphs.map((p,i) => <p key={i}>{p}</p>)}<Link href="/contact" className="text-link" style={{marginTop:20}}>PLAN YOUR OWN JOURNEY <ArrowRight size={15}/></Link></article></div></section></>; }
